@@ -47,9 +47,3 @@ Bu dört deneme, uygulama tarayıcıda çalışırken kaydedildi:
 - `fonksiyonlar.php`: Kullanıcı adı, e-posta ve şifre işlemleri.
 - `stil.css`: Galeri ve kayıt ekranlarının stilleri.
 - `galeri_db.sql`: `araclar` ve `hasarlar` tabloları.
-
-Kayıt formu bu ödev kapsamında bilgileri doğrular ve karşılama mesajını gösterir; üyelikleri veritabanına kaydetmez.
-
-## GitHub teslimi
-
-Bu klasörü GitHub deponuza yükleyip depo bağlantısını ders sayfasına gönderin. Depo: **(GitHub depo bağlantınızı buraya ekleyin.)**
