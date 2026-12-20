@@ -1,5 +1,18 @@
 # Araba Galerisi
 
+## Hafta 11 · Arama ve sıralama
+
+- Vitrinde marka, model ve ilan adıyla arama yapılabilir. Üç sıralama seçeneği en yeni, fiyat artan ve fiyat azalandır.
+- `kabarcik_sirala()` araçları fiyatlarına göre sıralar. Eşit fiyatlarda ID kullanılır.
+- Vitrindeki karşılaştırma bağlantısı aynı araçları `usort()` ile de sıralar ve iki sonucu yan yana gösterir.
+- Kayıt formu kullanıcı adını temizleyip `uyeler` tablosunda arar. Ad alınmışsa uyarı verir. Başarılı kayıtta şifre özetlenerek saklanır.
+
+### Mevcut kurulumda güncelleme
+
+phpMyAdmin'de `hafta11_guncelleme.sql` dosyasını içe aktarın. Bu dosya mevcut `galeri_db` içine `uyeler` tablosunu ekler. Ardından proje dosyalarını güncelleyin. Yeni kurulumda `galeri_db.sql` gerekli tabloları oluşturur.
+
+Kullanıcı adı kontrolünü görmek için kayıt formunda güçlü bir şifreyle bir ad kaydedin. Aynı adı tekrar gönderdiğinizde uyarı çıkar. Sıralamayı görmek için vitrin bağlantısından karşılaştırma sayfasını açın.
+
 PHP ve MySQL ile hazırlanmış araç galerisi yönetim uygulaması. Mevcut araç ekleme, arama, listeleme, silme ve hasar kaydı özelliklerine üyelik formu ve şifre gücü ölçeri eklendi.
 
 ## Kurulum (XAMPP)
@@ -47,3 +60,9 @@ Bu dört deneme, uygulama tarayıcıda çalışırken kaydedildi:
 - `fonksiyonlar.php`: Kullanıcı adı, e-posta ve şifre işlemleri.
 - `stil.css`: Galeri ve kayıt ekranlarının stilleri.
 - `galeri_db.sql`: `araclar` ve `hasarlar` tabloları.
+
+Hafta 11 ile kayıt formu üyelikleri `uyeler` tablosuna kaydeder.
+
+## GitHub teslimi
+
+[Araba Galerisi deposu](https://github.com/Squizell/araba_galerisi)

@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/fonksiyonlar.php';
+require_once __DIR__ . '/baglanti.php';
 
 $kadiGirilen = '';
 $eposta = '';
@@ -15,7 +16,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $sifre = (string)($_POST['sifre'] ?? '');
     $puan = sifre_puani($sifre);
     $hatalar = kayit_hatalari($kadiGirilen, $eposta, $sifre);
-    $basarili = $hatalar === [];
+    $temizKadi = kullanici_adi_temizle($kadiGirilen);
+    if (mb_strlen($temizKadi, 'UTF-8') > 100) {
+        $hatalar[] = 'Kullanıcı adı en fazla 100 karakter olabilir.';
+    } elseif ($temizKadi !== '' && kullanici_adi_alinmis_mi($db, $temizKadi)) {
+        $hatalar[] = 'Kullanıcı adı alınmış.';
+    }
+    if ($hatalar === []) {
+        try {
+            $stmt = $db->prepare('INSERT INTO uyeler (kullanici_adi, eposta, sifre_hash) VALUES (?, ?, ?)');
+            $stmt->execute([$temizKadi, $eposta, password_hash($sifre, PASSWORD_DEFAULT)]);
+            $basarili = true;
+        } catch (PDOException $e) {
+            if ($e->getCode() !== '23000') throw $e;
+            $hatalar[] = 'Kullanıcı adı alınmış.';
+        }
+    }
 }
 
 $kadi = kullanici_adi_temizle($kadiGirilen);

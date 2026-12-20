@@ -65,3 +65,32 @@ function h(string $deger): string
 {
     return htmlspecialchars($deger, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
+
+// Fiyatlar eşitse ID ile tutarlı bir sıra oluşturur.
+function arac_fiyat_karsilastir(array $a, array $b): int
+{
+    return ((float)$a['fiyat'] <=> (float)$b['fiyat'])
+        ?: ((int)$a['id'] <=> (int)$b['id']);
+}
+
+function kabarcik_sirala(array $araclar): array
+{
+    for ($i = 0, $n = count($araclar); $i < $n - 1; $i++) {
+        $degisti = false;
+        for ($j = 0; $j < $n - 1 - $i; $j++) {
+            if (arac_fiyat_karsilastir($araclar[$j], $araclar[$j + 1]) > 0) {
+                [$araclar[$j], $araclar[$j + 1]] = [$araclar[$j + 1], $araclar[$j]];
+                $degisti = true;
+            }
+        }
+        if (!$degisti) break;
+    }
+    return $araclar;
+}
+
+function kullanici_adi_alinmis_mi(PDO $db, string $kadi): bool
+{
+    $stmt = $db->prepare('SELECT 1 FROM uyeler WHERE kullanici_adi = ? LIMIT 1');
+    $stmt->execute([kullanici_adi_temizle($kadi)]);
+    return $stmt->fetchColumn() !== false;
+}

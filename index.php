@@ -1,5 +1,6 @@
 <?php
 include 'baglanti.php';
+require_once 'fonksiyonlar.php';
 
 // --- ARAÇ EKLEME İŞLEMİ ---
 if (isset($_POST['arac_ekle'])) {
@@ -34,12 +35,19 @@ if (isset($_GET['sil'])) {
 
 // --- ARAÇ ARAMA / FİLTRELEME ---
 $arama = isset($_GET['arama']) ? trim($_GET['arama']) : '';
+$siralama = $_GET['siralama'] ?? 'yeni';
+if (!in_array($siralama, ['yeni', 'fiyat_artan', 'fiyat_azalan'], true)) $siralama = 'yeni';
 if ($arama !== '') {
     $stmt = $db->prepare("SELECT * FROM araclar WHERE arac_adi LIKE ? OR marka LIKE ? OR model LIKE ? ORDER BY id DESC");
     $stmt->execute(["%$arama%", "%$arama%", "%$arama%"]);
     $araclar = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } else {
     $araclar = $db->query("SELECT * FROM araclar ORDER BY id DESC")->fetchAll(PDO::FETCH_ASSOC);
+}
+if ($siralama === 'fiyat_artan') {
+    $araclar = kabarcik_sirala($araclar);
+} elseif ($siralama === 'fiyat_azalan') {
+    $araclar = array_reverse(kabarcik_sirala($araclar));
 }
 ?>
 
@@ -88,11 +96,17 @@ if ($arama !== '') {
         <h3>🔍 Araç Ara</h3>
         <form method="GET" class="search-form">
             <input type="text" name="arama" placeholder="Marka, model veya araç adı yazın..." value="<?= htmlspecialchars($arama) ?>">
+            <select name="siralama" aria-label="Araçları sırala" style="width:auto; margin-top:0">
+                <option value="yeni" <?= $siralama === 'yeni' ? 'selected' : '' ?>>En yeni</option>
+                <option value="fiyat_artan" <?= $siralama === 'fiyat_artan' ? 'selected' : '' ?>>Fiyat artan</option>
+                <option value="fiyat_azalan" <?= $siralama === 'fiyat_azalan' ? 'selected' : '' ?>>Fiyat azalan</option>
+            </select>
             <button type="submit">Ara</button>
             <?php if($arama !== ''): ?>
                 <a href="index.php"><button type="button" style="background-color:#6c757d;">Temizle</button></a>
             <?php endif; ?>
         </form>
+        <p><a href="siralama_karsilastir.php">Kabarcık sıralama ve usort sonuçlarını karşılaştır</a></p>
     </div>
 
     <div class="container">
