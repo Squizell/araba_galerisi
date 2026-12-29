@@ -22,9 +22,13 @@ Bu proje araçları MySQL kullanmadan `arabalar.json` dosyasından okur ve aynı
 - [x] Projenin gerekli PHP, CSS ve JSON dosyaları depoda bulunuyor.
 - [x] Örnek araç kayıtları `arabalar.json` dosyasında bulunuyor.
 - [x] Proje herhangi bir gerçek veritabanı şifresi veya hesap parolası içermiyor.
-- [x] README kurulum adımlarını ve proje özelliklerini açıklıyor.
+- [x] README kurulum adımlarını, proje özelliklerini ve eski MySQL dosyalarının arşiv konumunu açıklıyor.
 - [ ] GitHub'a yükledikten sonra README'deki bağlantıları ve dosya listesini kontrol ettim.
 - [ ] XAMPP'te vitrini açıp arama, sıralama, ekleme ve silmeyi denedim.
+
+## Eski MySQL dosyaları
+
+Önceki haftalardan kalan veritabanı bağlantısı, SQL, üyelik ve test dosyaları `arsiv/eski_mysql_surumu/` klasöründe saklanır. Hafta 14 uygulaması bu arşiv dosyalarını kullanmaz.
 
 ## Dosyalar
 
