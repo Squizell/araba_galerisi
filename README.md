@@ -80,7 +80,7 @@ Hafta 11 ile kayıt formu üyelikleri `uyeler` tablosuna kaydeder.
 
 ## Hafta 12 test ekran görüntüsü
 
-Gönderdiğin tarayıcı görüntüsünde 22 testin tamamı başarılı görünüyor.
+Testler `testler.php` üzerinden çalıştırılabilir; son çalıştırmada 22/22 test başarılı oldu.
 
 ![22/22 test başarılı](screenshots/05-testler-22-22.png)
 
