@@ -19,8 +19,8 @@ Araç ilanları MySQL yerine arabalar.json dosyasında saklanır. Proje PHP ile 
 
 - [x] PHP kaynakları, CSS, örnek arabalar.json ve README depoda bulunuyor.
 - [x] Hafta 10–12 çalışmaları ve ekran görüntüleri arsiv/eski_mysql_surumu/ ve screenshots/ içinde bulunuyor.
-- [x] XAMPP'te sayfa açılıyor; Toyota araması ve fiyat artan/azalan sıralaması denendi.
-- [ ] Araç ekleme ve silme işlemleri ayrıca denenmeli.
+- [x] XAMPP'te sayfa açılıyor; arama ve üç sıralama seçeneği denendi.
+- [x] Geçici araç eklenip silindi; başlangıçtaki üç örnek araç duruyor.
 
 ## Dosyalar
 
