@@ -6,7 +6,7 @@
 - Menü, ziyaretçi ve giriş yapmış üyeye farklı bağlantılar gösterir.
 - `araba_ekle.php` oturum açmamış kişiyi giriş sayfasına yönlendirir. Giriş yapan üyeye “Merhaba” mesajı gösterir.
 - `testler.php` proje fonksiyonlarının her birini en az iki örnekle kontrol eder. Kullanıcı adı sorgusu geçici bir SQLite tablosunda sınanır ve galeri verilerini değiştirmez.
-- Testleri görmek için tabloları içe aktardıktan sonra `http://localhost/Araba-Galerisi-Odev/testler.php` adresini açın.
+- Testleri görmek için `http://localhost/Araba-Galerisi-Odev/testler.php` adresini açın.
 
 ## Hafta 11 · Arama ve sıralama
 
