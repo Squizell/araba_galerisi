@@ -1,42 +1,40 @@
 # Dosya Tabanlı Araba Galerisi · Hafta 14
 
-Bu proje araçları MySQL kullanmadan `arabalar.json` dosyasından okur ve aynı dosyaya yazar. Uygulama PHP ile çalışır; veritabanı bağlantısı, kullanıcı hesabı veya gerçek şifre gerektirmez.
+Bu proje araçları MySQL kullanmadan `arabalar.json` dosyasından okur ve aynı dosyaya yazar. PHP, XAMPP ve Apache ile çalışır; MySQL gerekmez.
 
 ## Özellikler
 
-- Örnek araçları `arabalar.json` içinden listeler.
-- Marka, model ve ilan adına göre arama yapar.
-- Araçları en yeni, fiyat artan veya fiyat azalan sırada gösterir.
-- Formdan araç ekler ve listeden araç siler; değişiklikleri JSON dosyasına kaydeder.
-- Form alanlarını denetler ve sayfaya basılan metinleri HTML için güvenli biçimde kaçırır.
+- Örnek araçları JSON dosyasından listeler.
+- Marka, model ve ilan adına göre arar.
+- En yeni, artan fiyat veya azalan fiyat sıralaması sunar.
+- Araç ekler ve siler; değişiklikleri `arabalar.json` dosyasına kaydeder.
 
 ## Kurulum
 
-1. Proje klasörünü XAMPP içindeki `htdocs` klasörüne kopyalayın.
-2. XAMPP Control Panel'den Apache'yi başlatın. MySQL gerekmez.
-3. `http://localhost/galeri-hafta14/` adresini tarayıcıda açın.
-4. Ekleme ve silme çalışmazsa `arabalar.json` dosyasının PHP tarafından yazılabilir olduğundan emin olun.
+1. Klasörü XAMPP `htdocs` içine kopyalayın.
+2. XAMPP Control Panel'den Apache'yi başlatın.
+3. `http://localhost/galeri-hafta14/` adresini açın.
 
 ## Teslim kontrol listesi
 
-- [x] Projenin gerekli PHP, CSS ve JSON dosyaları depoda bulunuyor.
-- [x] Örnek araç kayıtları `arabalar.json` dosyasında bulunuyor.
-- [x] Proje herhangi bir gerçek veritabanı şifresi veya hesap parolası içermiyor.
-- [x] README kurulum adımlarını, proje özelliklerini ve eski MySQL dosyalarının arşiv konumunu açıklıyor.
-- [ ] GitHub'a yükledikten sonra README'deki bağlantıları ve dosya listesini kontrol ettim.
-- [ ] XAMPP'te vitrini açıp arama, sıralama, ekleme ve silmeyi denedim.
+- [x] PHP, CSS, örnek JSON ve README depoda bulunuyor.
+- [x] GitHub deposundaki dosya listesini ve README'yi kontrol ettim.
+- XAMPP kontrolü bu ortamda yapılamadı: yerel Apache sayfasına erişilemedi. Arama, sıralama, ekleme ve silmeyi XAMPP'te ayrıca deneyin.
+
+### XAMPP kontrol adımları
+
+1. Aramada `Toyota` yazıp sonuçları görün.
+2. Üç sıralama seçeneğini deneyin.
+3. Bir deneme aracı ekleyin ve listede belirdiğini doğrulayın.
+4. Deneme aracını silin ve `arabalar.json` içinde kalmadığını kontrol edin.
 
 ## Eski MySQL dosyaları
 
-Hafta 10–12 uygulamasının tam MySQL sürümü, SQL dosyaları ve ekran görüntüleri `arsiv/eski_mysql_surumu/` klasöründe korunur. Hafta 14 uygulaması bu arşiv dosyalarını kullanmaz.
+Hafta 10–12 sürümü, SQL dosyaları ve ekran görüntüleri `arsiv/eski_mysql_surumu/` içindedir.
 
 ## Dosyalar
 
-- `index.php`: vitrin, arama, sıralama, araç ekleme ve silme.
-- `fonksiyonlar.php`: JSON okuma/yazma ve HTML güvenli çıktı yardımcıları.
-- `arabalar.json`: örnek araçlar ve uygulamanın kayıt dosyası.
-- `stil.css`: galeri görünümü.
-
-## Güvenlik notu
-
-Bu eğitim projesinde gerçek kullanıcı parolası veya veritabanı bilgisi yoktur. `arabalar.json` herkese açık örnek ilan verileri ve uygulamanın kayıtlarını tutar.
+- `index.php`: vitrin, arama, sıralama, ekleme ve silme.
+- `fonksiyonlar.php`: JSON ve güvenli çıktı yardımcıları.
+- `arabalar.json`: örnek ilanlar ve kayıtlar.
+- `stil.css`: sayfa tasarımı.
