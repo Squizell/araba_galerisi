@@ -1,223 +1,172 @@
 <?php
-if (session_status() !== PHP_SESSION_ACTIVE) session_start();
-include 'baglanti.php';
-require_once 'fonksiyonlar.php';
+declare(strict_types=1);
+require_once __DIR__ . '/fonksiyonlar.php';
 
-// --- ARAÇ EKLEME İŞLEMİ ---
-if (isset($_POST['arac_ekle'])) {
-    $marka = trim($_POST['marka']);
-    $model = trim($_POST['model']);
-    $arac_adi = trim($_POST['arac_adi']);
-    $model_yili = (int)$_POST['model_yili'];
-    $kilometre = (int)$_POST['kilometre'];
-    $yakit_turu = trim($_POST['yakit_turu']);
-    $vites_turu = trim($_POST['vites_turu']);
-    $fiyat = (float)$_POST['fiyat'];
-    $durum = trim($_POST['durum']);
+$veriDosyasi = __DIR__ . '/arabalar.json';
+$hata = '';
+$mesaj = '';
 
-    $sql = "INSERT INTO araclar (marka, model, arac_adi, model_yili, kilometre, yakit_turu, vites_turu, fiyat, durum) 
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-    $stmt = $db->prepare($sql);
-    $stmt->execute([$marka, $model, $arac_adi, $model_yili, $kilometre, $yakit_turu, $vites_turu, $fiyat, $durum]);
-    
-    header("Location: index.php?durum=eklendi");
-    exit();
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['islem'] ?? '') === 'ekle') {
+    $arabalar = arabalar_yukle($veriDosyasi);
+    $marka = trim((string)($_POST['marka'] ?? ''));
+    $model = trim((string)($_POST['model'] ?? ''));
+    $aracAdi = trim((string)($_POST['arac_adi'] ?? ''));
+    $yil = filter_var($_POST['model_yili'] ?? null, FILTER_VALIDATE_INT);
+    $km = filter_var($_POST['kilometre'] ?? null, FILTER_VALIDATE_INT);
+    $fiyat = filter_var($_POST['fiyat'] ?? null, FILTER_VALIDATE_FLOAT);
+    $yakit = trim((string)($_POST['yakit_turu'] ?? ''));
+    $vites = trim((string)($_POST['vites_turu'] ?? ''));
+
+    if ($marka === '' || $model === '' || $aracAdi === '' || $yil === false || $km === false || $fiyat === false || $yil < 1900 || $yil > (int)date('Y') + 1 || $km < 0 || $fiyat <= 0 || $yakit === '' || $vites === '') {
+        $hata = 'Lütfen tüm alanları geçerli bilgilerle doldurun.';
+    } else {
+        $yeniId = 1;
+        foreach ($arabalar as $araba) {
+            $yeniId = max($yeniId, (int)($araba['id'] ?? 0) + 1);
+        }
+        $arabalar[] = [
+            'id' => $yeniId,
+            'marka' => $marka,
+            'model' => $model,
+            'arac_adi' => $aracAdi,
+            'model_yili' => $yil,
+            'kilometre' => $km,
+            'yakit_turu' => $yakit,
+            'vites_turu' => $vites,
+            'fiyat' => (float)$fiyat,
+            'durum' => 'Satışta'
+        ];
+        if (arabalar_kaydet($veriDosyasi, $arabalar)) {
+            header('Location: index.php?durum=eklendi');
+            exit;
+        }
+        $hata = 'arabalar.json dosyasına yazılamadı. Klasör yazma iznini kontrol edin.';
+    }
 }
 
-// --- ARAÇ SİLME İŞLEMİ ---
-if (isset($_GET['sil'])) {
-    $sil_id = (int)$_GET['sil'];
-    $stmt = $db->prepare("DELETE FROM araclar WHERE id = ?");
-    $stmt->execute([$sil_id]);
-    
-    header("Location: index.php?durum=silindi");
-    exit();
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['islem'] ?? '') === 'sil') {
+    $silId = (int)($_POST['id'] ?? 0);
+    $arabalar = array_values(array_filter(
+        arabalar_yukle($veriDosyasi),
+        static fn(array $araba): bool => (int)($araba['id'] ?? 0) !== $silId
+    ));
+    if (arabalar_kaydet($veriDosyasi, $arabalar)) {
+        header('Location: index.php?durum=silindi');
+        exit;
+    }
+    $hata = 'Araç silinemedi; arabalar.json dosyasının yazılabilir olduğunu kontrol edin.';
 }
 
-// --- ARAÇ ARAMA / FİLTRELEME ---
-$arama = isset($_GET['arama']) ? trim($_GET['arama']) : '';
-$siralama = $_GET['siralama'] ?? 'yeni';
+if (($_GET['durum'] ?? '') === 'eklendi') $mesaj = 'Araç başarıyla eklendi.';
+if (($_GET['durum'] ?? '') === 'silindi') $mesaj = 'Araç silindi.';
+
+$arama = trim((string)($_GET['arama'] ?? ''));
+$siralama = (string)($_GET['siralama'] ?? 'yeni');
 if (!in_array($siralama, ['yeni', 'fiyat_artan', 'fiyat_azalan'], true)) $siralama = 'yeni';
+$arabalar = arabalar_yukle($veriDosyasi);
 if ($arama !== '') {
-    $stmt = $db->prepare("SELECT * FROM araclar WHERE arac_adi LIKE ? OR marka LIKE ? OR model LIKE ? ORDER BY id DESC");
-    $stmt->execute(["%$arama%", "%$arama%", "%$arama%"]);
-    $araclar = $stmt->fetchAll(PDO::FETCH_ASSOC);
-} else {
-    $araclar = $db->query("SELECT * FROM araclar ORDER BY id DESC")->fetchAll(PDO::FETCH_ASSOC);
+    $aranan = mb_strtolower($arama, 'UTF-8');
+    $arabalar = array_values(array_filter($arabalar, static function (array $araba) use ($aranan): bool {
+        $metin = mb_strtolower(($araba['marka'] ?? '') . ' ' . ($araba['model'] ?? '') . ' ' . ($araba['arac_adi'] ?? ''), 'UTF-8');
+        return mb_strpos($metin, $aranan, 0, 'UTF-8') !== false;
+    }));
 }
 if ($siralama === 'fiyat_artan') {
-    $araclar = kabarcik_sirala($araclar);
+    usort($arabalar, static fn(array $a, array $b): int => ((float)$a['fiyat'] <=> (float)$b['fiyat']) ?: ((int)$a['id'] <=> (int)$b['id']));
 } elseif ($siralama === 'fiyat_azalan') {
-    $araclar = array_reverse(kabarcik_sirala($araclar));
+    usort($arabalar, static fn(array $a, array $b): int => ((float)$b['fiyat'] <=> (float)$a['fiyat']) ?: ((int)$a['id'] <=> (int)$b['id']));
+} else {
+    usort($arabalar, static fn(array $a, array $b): int => (int)$b['id'] <=> (int)$a['id']);
 }
 ?>
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <title>Araba Galerisi Stok ve İlan Yönetimi</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f8f9fa; color: #333; }
-        h1, h2, h3 { color: #1a252f; }
-        .container { display: flex; gap: 20px; margin-top: 20px; }
-        .form-box { background: #fff; padding: 20px; border-radius: 6px; border: 1px solid #ccc; flex: 1; max-width: 350px; }
-        .table-box { background: #fff; padding: 20px; border-radius: 6px; border: 1px solid #ccc; flex: 2; }
-        label { font-weight: bold; font-size: 13px; display: block; margin-top: 10px; }
-        input, select { width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
-        button { background-color: #28a745; color: white; border: none; padding: 10px 15px; margin-top: 15px; width: 100%; border-radius: 4px; cursor: pointer; font-weight: bold; }
-        button:hover { background-color: #218838; }
-        .search-box { background: #fff; padding: 15px; border-radius: 6px; border: 1px solid #ccc; margin-bottom: 20px; }
-        .search-form { display: flex; gap: 10px; }
-        .search-form input { margin-top: 0; }
-        .search-form button { margin-top: 0; width: auto; background-color: #007bff; }
-        .search-form button:hover { background-color: #0056b3; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
-        th { background-color: #e9ecef; }
-        tr:nth-child(even) { background-color: #f9f9f9; }
-        .btn-sil { color: #dc3545; text-decoration: none; font-weight: bold; }
-        .btn-sil:hover { text-decoration: underline; }
-        .badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
-        .badge-satista { background-color: #d4edda; color: #155724; }
-        .badge-satildi { background-color: #f8d7da; color: #721c24; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dosya Tabanlı Araba Galerisi</title>
     <link rel="stylesheet" href="stil.css">
+    <style>
+        .page { max-width: 1180px; margin: 34px auto; padding: 0 20px; }
+        .layout { display:grid; grid-template-columns: minmax(250px, 330px) 1fr; gap:22px; align-items:start; }
+        .panel { background:#fff; border:1px solid #d8e1ec; border-radius:16px; padding:22px; }
+        .panel h1,.panel h2 { margin-top:0; color:#193657; }
+        label { display:block; margin:12px 0 5px; font-weight:600; }
+        input,select { width:100%; box-sizing:border-box; border:1px solid #cbd7e5; border-radius:8px; padding:10px; font:inherit; }
+        button,.button { display:inline-block; border:0; border-radius:8px; background:#193657; color:white; padding:10px 14px; font:inherit; cursor:pointer; text-decoration:none; }
+        .full { width:100%; margin-top:14px; }
+        .filters { display:flex; gap:10px; align-items:center; margin-bottom:16px; }
+        .filters input { flex:1; }
+        .filters select { width:180px; }
+        .table-wrap { overflow-x:auto; }
+        table { width:100%; border-collapse:collapse; min-width:700px; }
+        th,td { padding:11px 9px; border-bottom:1px solid #e4eaf1; text-align:left; }
+        th { color:#193657; background:#f2f6fa; }
+        .notice { border-radius:9px; padding:12px; margin:0 0 15px; }
+        .ok { color:#145b3d; background:#e8f7ef; }
+        .error { color:#8a2424; background:#fff0f0; }
+        .delete { background:#a52a2a; padding:7px 10px; }
+        .muted { color:#64748b; }
+        @media(max-width:850px) { .layout { grid-template-columns:1fr; } .filters { flex-wrap:wrap; } .filters input,.filters select { width:100%; } }
+    </style>
 </head>
 <body>
-    <header class="site-header">
-        <a class="site-mark" href="index.php">🚘 <span>Araba Galerisi</span></a>
-        <nav>
-            <a class="nav-current" href="index.php">Vitrin</a>
-            <a href="testler.php">Testler</a>
-            <?php if (isset($_SESSION['kullanici_adi'])): ?>
-                <a href="araba_ekle.php">Merhaba, <?= h((string)$_SESSION['kullanici_adi']) ?></a>
-                <a class="nav-cta" href="cikis.php">Çıkış yap</a>
-            <?php else: ?>
-                <a href="giris.php">Giriş yap</a><a class="nav-cta" href="kayit.php">Üye Ol</a>
-            <?php endif; ?>
-        </nav>
-    </header>
-
-    <h1>Araba Galerisi Yönetim Paneli</h1>
-
-    <!-- 1. ARAÇ ARAMA -->
-    <div class="search-box">
-        <h3>🔍 Araç Ara</h3>
-        <form method="GET" class="search-form">
-            <input type="text" name="arama" placeholder="Marka, model veya araç adı yazın..." value="<?= htmlspecialchars($arama) ?>">
-            <select name="siralama" aria-label="Araçları sırala" style="width:auto; margin-top:0">
-                <option value="yeni" <?= $siralama === 'yeni' ? 'selected' : '' ?>>En yeni</option>
-                <option value="fiyat_artan" <?= $siralama === 'fiyat_artan' ? 'selected' : '' ?>>Fiyat artan</option>
-                <option value="fiyat_azalan" <?= $siralama === 'fiyat_azalan' ? 'selected' : '' ?>>Fiyat azalan</option>
-            </select>
-            <button type="submit">Ara</button>
-            <?php if($arama !== ''): ?>
-                <a href="index.php"><button type="button" style="background-color:#6c757d;">Temizle</button></a>
-            <?php endif; ?>
-        </form>
-        <p><a href="siralama_karsilastir.php">Kabarcık sıralama ve usort sonuçlarını karşılaştır</a></p>
-    </div>
-
-    <div class="container">
-        <!-- 2. ARAÇ EKLEME FORMU -->
-        <div class="form-box">
-            <h3>➕ Yeni Araç Ekle</h3>
-            <form method="POST">
-                <label>Marka:</label>
-                <input type="text" name="marka" placeholder="Örn: BMW" required>
-
-                <label>Model:</label>
-                <input type="text" name="model" placeholder="Örn: 320i" required>
-
-                <label>Araç Adı / İlan Başlığı:</label>
-                <input type="text" name="arac_adi" placeholder="Örn: BMW 320i Sport Line" required>
-
-                <label>Model Yılı:</label>
-                <input type="number" name="model_yili" placeholder="2020" required>
-
-                <label>Kilometre (KM):</label>
-                <input type="number" name="kilometre" placeholder="50000" required>
-
-                <label>Yakıt Türü:</label>
-                <select name="yakit_turu">
-                    <option value="Benzin">Benzin</option>
-                    <option value="Dizel">Dizel</option>
-                    <option value="LPG">LPG</option>
-                    <option value="Hibrit">Hibrit</option>
-                    <option value="Elektrik">Elektrik</option>
-                </select>
-
-                <label>Vites Türü:</label>
-                <select name="vites_turu">
-                    <option value="Manuel">Manuel</option>
-                    <option value="Otomatik">Otomatik</option>
-                    <option value="Yarı Otomatik">Yarı Otomatik</option>
-                </select>
-
-                <label>Fiyat (TL):</label>
-                <input type="number" step="0.01" name="fiyat" placeholder="1250000" required>
-
-                <label>Durum:</label>
-                <select name="durum">
-                    <option value="Satışta">Satışta</option>
-                    <option value="Satıldı">Satıldı</option>
-                    <option value="Kiralık">Kiralık</option>
-                </select>
-
-                <button type="submit" name="arac_ekle">Aracı Kaydet</button>
+<header class="site-header">
+    <a class="site-mark" href="index.php">🚘 <span>Araba Galerisi</span></a>
+    <nav><a class="nav-current" href="index.php">Vitrin</a></nav>
+</header>
+<main class="page">
+    <h1>Dosya Tabanlı Araba Galerisi</h1>
+    <p class="muted">Araç kayıtları MySQL yerine <code>arabalar.json</code> dosyasında tutulur.</p>
+    <?php if ($mesaj !== ''): ?><p class="notice ok"><?= h($mesaj) ?></p><?php endif; ?>
+    <?php if ($hata !== ''): ?><p class="notice error"><?= h($hata) ?></p><?php endif; ?>
+    <div class="layout">
+        <section class="panel">
+            <h2>Yeni araç ekle</h2>
+            <form method="post">
+                <input type="hidden" name="islem" value="ekle">
+                <label for="marka">Marka</label><input id="marka" name="marka" required>
+                <label for="model">Model</label><input id="model" name="model" required>
+                <label for="arac_adi">İlan adı</label><input id="arac_adi" name="arac_adi" required>
+                <label for="model_yili">Model yılı</label><input id="model_yili" name="model_yili" type="number" min="1900" max="<?= (int)date('Y') + 1 ?>" required>
+                <label for="kilometre">Kilometre</label><input id="kilometre" name="kilometre" type="number" min="0" required>
+                <label for="yakit_turu">Yakıt türü</label><select id="yakit_turu" name="yakit_turu"><option>Benzin</option><option>Dizel</option><option>Hibrit</option><option>Elektrik</option><option>LPG</option></select>
+                <label for="vites_turu">Vites türü</label><select id="vites_turu" name="vites_turu"><option>Otomatik</option><option>Manuel</option><option>Yarı Otomatik</option></select>
+                <label for="fiyat">Fiyat (TL)</label><input id="fiyat" name="fiyat" type="number" min="1" step="0.01" required>
+                <button class="full" type="submit">Aracı kaydet</button>
             </form>
-        </div>
-
-        <!-- 3. ARAÇ LİSTESİ -->
-        <div class="table-box">
-            <h3>📋 Galerideki Araçlar Listesi (Toplam: <?= count($araclar) ?>)</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Marka / Model</th>
-                        <th>Araç Adı</th>
-                        <th>Yıl</th>
-                        <th>KM</th>
-                        <th>Yakıt / Vites</th>
-                        <th>Fiyat</th>
-                        <th>Durum</th>
-                        <th>İşlem</th>
-                    </tr>
-                </thead>
+        </section>
+        <section class="panel">
+            <h2>Galerideki araçlar (<?= count($arabalar) ?>)</h2>
+            <form class="filters" method="get">
+                <input name="arama" value="<?= h($arama) ?>" placeholder="Marka, model veya ilan adı ara">
+                <select name="siralama" aria-label="Sıralama">
+                    <option value="yeni" <?= $siralama === 'yeni' ? 'selected' : '' ?>>En yeni</option>
+                    <option value="fiyat_artan" <?= $siralama === 'fiyat_artan' ? 'selected' : '' ?>>Fiyat artan</option>
+                    <option value="fiyat_azalan" <?= $siralama === 'fiyat_azalan' ? 'selected' : '' ?>>Fiyat azalan</option>
+                </select>
+                <button type="submit">Uygula</button>
+            </form>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Marka / model</th><th>İlan</th><th>Yıl</th><th>KM</th><th>Yakıt / vites</th><th>Fiyat</th><th>İşlem</th></tr></thead>
                 <tbody>
-                    <?php if (count($araclar) > 0): ?>
-                        <?php foreach ($araclar as $arac): ?>
-                            <tr>
-                                <td><?= $arac['id'] ?></td>
-                                <td><?= htmlspecialchars($arac['marka']) ?> <?= htmlspecialchars($arac['model']) ?></td>
-                                <td><strong><?= htmlspecialchars($arac['arac_adi']) ?></strong></td>
-                                <td><?= $arac['model_yili'] ?></td>
-                                <td><?= number_format($arac['kilometre'], 0, ',', '.') ?> km</td>
-                                <td><?= htmlspecialchars($arac['yakit_turu']) ?> / <?= htmlspecialchars($arac['vites_turu']) ?></td>
-                                <td><strong><?= number_format($arac['fiyat'], 2, ',', '.') ?> ₺</strong></td>
-                                <td>
-                                    <span class="badge <?= $arac['durum'] == 'Satışta' ? 'badge-satista' : 'badge-satildi' ?>">
-                                        <?= htmlspecialchars($arac['durum']) ?>
-                                    </span>
-                                </td>
-                                <td>
-                                    <a href="hasar_ekle.php?arac_id=<?= (int)$arac['id'] ?>">Hasar Kaydı</a>
-                                    &nbsp;|&nbsp;
-                                    <a href="index.php?sil=<?= $arac['id'] ?>" class="btn-sil" onclick="return confirm('Bu aracı silmek istediğinize emin misiniz?');">Sil</a>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    <?php else: ?>
-                        <tr>
-                            <td colspan="9" style="text-align: center;">Kayıtlı araç bulunamadı.</td>
-                        </tr>
-                    <?php endif; ?>
+                <?php if ($arabalar === []): ?>
+                    <tr><td colspan="7">Arama ölçütüne uygun araç bulunamadı.</td></tr>
+                <?php else: foreach ($arabalar as $araba): ?>
+                    <tr>
+                        <td><?= h((string)$araba['marka']) ?> <?= h((string)$araba['model']) ?></td>
+                        <td><?= h((string)$araba['arac_adi']) ?></td>
+                        <td><?= (int)$araba['model_yili'] ?></td>
+                        <td><?= number_format((int)$araba['kilometre'], 0, ',', '.') ?></td>
+                        <td><?= h((string)$araba['yakit_turu']) ?> / <?= h((string)$araba['vites_turu']) ?></td>
+                        <td><?= number_format((float)$araba['fiyat'], 0, ',', '.') ?> ₺</td>
+                        <td><form method="post" onsubmit="return confirm('Bu aracı silmek istiyor musunuz?')"><input type="hidden" name="islem" value="sil"><input type="hidden" name="id" value="<?= (int)$araba['id'] ?>"><button class="delete" type="submit">Sil</button></form></td>
+                    </tr>
+                <?php endforeach; endif; ?>
                 </tbody>
-            </table>
-        </div>
+            </table></div>
+        </section>
     </div>
-
+</main>
 </body>
 </html>

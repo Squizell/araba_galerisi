@@ -1,0 +1,38 @@
+[
+    {
+        "id": 1,
+        "marka": "Toyota",
+        "model": "Corolla",
+        "arac_adi": "Toyota Corolla 1.5 Vision",
+        "model_yili": 2022,
+        "kilometre": 28500,
+        "yakit_turu": "Benzin",
+        "vites_turu": "Otomatik",
+        "fiyat": 1275000,
+        "durum": "Satışta"
+    },
+    {
+        "id": 2,
+        "marka": "Renault",
+        "model": "Clio",
+        "arac_adi": "Renault Clio 1.0 TCe Icon",
+        "model_yili": 2021,
+        "kilometre": 41200,
+        "yakit_turu": "Benzin",
+        "vites_turu": "Manuel",
+        "fiyat": 895000,
+        "durum": "Satışta"
+    },
+    {
+        "id": 3,
+        "marka": "Fiat",
+        "model": "Egea",
+        "arac_adi": "Fiat Egea 1.4 Fire Easy",
+        "model_yili": 2020,
+        "kilometre": 63000,
+        "yakit_turu": "Benzin",
+        "vites_turu": "Manuel",
+        "fiyat": 735000,
+        "durum": "Satışta"
+    }
+]
