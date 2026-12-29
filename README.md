@@ -28,7 +28,7 @@ Bu proje araçları MySQL kullanmadan `arabalar.json` dosyasından okur ve aynı
 
 ## Eski MySQL dosyaları
 
-Önceki haftalardan kalan veritabanı bağlantısı, SQL, üyelik ve test dosyaları `arsiv/eski_mysql_surumu/` klasöründe saklanır. Hafta 14 uygulaması bu arşiv dosyalarını kullanmaz.
+Hafta 10–12 uygulamasının tam MySQL sürümü, SQL dosyaları ve ekran görüntüleri `arsiv/eski_mysql_surumu/` klasöründe korunur. Hafta 14 uygulaması bu arşiv dosyalarını kullanmaz.
 
 ## Dosyalar
 
