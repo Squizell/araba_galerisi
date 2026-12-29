@@ -1,5 +1,13 @@
 # Araba Galerisi
 
+## Hafta 12 · Giriş, koruma ve testler
+
+- `giris.php` kullanıcı adı ve şifreyle giriş yapar. `cikis.php` oturumu kapatır.
+- Menü, ziyaretçi ve giriş yapmış üyeye farklı bağlantılar gösterir.
+- `araba_ekle.php` oturum açmamış kişiyi giriş sayfasına yönlendirir. Giriş yapan üyeye “Merhaba” mesajı gösterir.
+- `testler.php` proje fonksiyonlarının her birini en az iki örnekle kontrol eder. Kullanıcı adı sorgusu geçici bir SQLite tablosunda sınanır ve galeri verilerini değiştirmez.
+- Testleri görmek için tabloları içe aktardıktan sonra `http://localhost/Araba-Galerisi-Odev/testler.php` adresini açın.
+
 ## Hafta 11 · Arama ve sıralama
 
 - Vitrinde marka, model ve ilan adıyla arama yapılabilir. Üç sıralama seçeneği en yeni, fiyat artan ve fiyat azalandır.
@@ -57,6 +65,9 @@ Bu dört deneme, uygulama tarayıcıda çalışırken kaydedildi:
 - `index.php`: Araç ekleme, listeleme, arama ve silme ekranı.
 - `hasar_ekle.php`: Seçilen araç için hasar kaydı ekleme ve görüntüleme.
 - `kayit.php`: Kayıt formu, sunucu tarafı doğrulama ve karşılama mesajı.
+- `giris.php`, `cikis.php`, `araba_ekle.php`: Oturum açma, kapatma ve korumalı karşılama sayfası.
+- `testler.php`: Fonksiyonların iki veya daha fazla örnekle kontrolü.
+- `siralama_karsilastir.php`: Kabarcık sıralama ve `usort()` sonuçlarını gösterir.
 - `fonksiyonlar.php`: Kullanıcı adı, e-posta ve şifre işlemleri.
 - `stil.css`: Galeri ve kayıt ekranlarının stilleri.
 - `galeri_db.sql`: `araclar` ve `hasarlar` tabloları.
@@ -66,3 +77,10 @@ Hafta 11 ile kayıt formu üyelikleri `uyeler` tablosuna kaydeder.
 ## GitHub teslimi
 
 [Araba Galerisi deposu](https://github.com/Squizell/araba_galerisi)
+
+## Hafta 12 test ekran görüntüsü
+
+Gönderdiğin tarayıcı görüntüsünde 22 testin tamamı başarılı görünüyor.
+
+![22/22 test başarılı](screenshots/05-testler-22-22.png)
+

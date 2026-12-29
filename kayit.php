@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/fonksiyonlar.php';
 require_once __DIR__ . '/baglanti.php';
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 
 $kadiGirilen = '';
 $eposta = '';
@@ -47,7 +48,15 @@ $kadi = kullanici_adi_temizle($kadiGirilen);
 <body class="kayit-sayfasi">
     <header class="site-header">
         <a class="site-mark" href="index.php">🚘 <span>Araba Galerisi</span></a>
-        <nav><a href="index.php">Vitrin</a><a class="nav-cta" href="kayit.php">Üye Ol</a></nav>
+        <nav>
+            <a href="index.php">Vitrin</a><a href="testler.php">Testler</a>
+            <?php if (isset($_SESSION['kullanici_adi'])): ?>
+                <a href="araba_ekle.php">Merhaba, <?= h((string)$_SESSION['kullanici_adi']) ?></a>
+                <a class="nav-cta" href="cikis.php">Çıkış yap</a>
+            <?php else: ?>
+                <a href="giris.php">Giriş yap</a><a class="nav-cta" href="kayit.php">Üye Ol</a>
+            <?php endif; ?>
+        </nav>
     </header>
     <main class="kayit-wrap">
         <section class="kayit-tanitim">

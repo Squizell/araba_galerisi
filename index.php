@@ -1,4 +1,5 @@
 <?php
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 include 'baglanti.php';
 require_once 'fonksiyonlar.php';
 
@@ -86,7 +87,16 @@ if ($siralama === 'fiyat_artan') {
 <body>
     <header class="site-header">
         <a class="site-mark" href="index.php">🚘 <span>Araba Galerisi</span></a>
-        <nav><a class="nav-current" href="index.php">Vitrin</a><a class="nav-cta" href="kayit.php">Üye Ol</a></nav>
+        <nav>
+            <a class="nav-current" href="index.php">Vitrin</a>
+            <a href="testler.php">Testler</a>
+            <?php if (isset($_SESSION['kullanici_adi'])): ?>
+                <a href="araba_ekle.php">Merhaba, <?= h((string)$_SESSION['kullanici_adi']) ?></a>
+                <a class="nav-cta" href="cikis.php">Çıkış yap</a>
+            <?php else: ?>
+                <a href="giris.php">Giriş yap</a><a class="nav-cta" href="kayit.php">Üye Ol</a>
+            <?php endif; ?>
+        </nav>
     </header>
 
     <h1>Araba Galerisi Yönetim Paneli</h1>
